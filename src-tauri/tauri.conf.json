@@ -1,0 +1,109 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tecton",
+  "version": "1.0.0",
+  "identifier": "dev.tecton.win",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "bar",
+        "title": "Tecton Bar",
+        "url": "index.html",
+        "width": 1920,
+        "height": 40,
+        "x": 0,
+        "y": 0,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "visible": true
+      },
+      {
+        "label": "launcher",
+        "title": "Tecton Launcher",
+        "url": "index.html",
+        "width": 660,
+        "height": 480,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "visible": false
+      },
+      {
+        "label": "sidebar",
+        "title": "Tecton Control Center",
+        "url": "index.html",
+        "width": 392,
+        "height": 740,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "visible": false
+      },
+      {
+        "label": "clock",
+        "title": "Tecton Desktop Clock",
+        "url": "index.html",
+        "width": 520,
+        "height": 240,
+        "x": 48,
+        "y": 84,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": false,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "visible": true
+      },
+      {
+        "label": "settings",
+        "title": "Tecton Settings",
+        "url": "index.html",
+        "width": 1120,
+        "height": 720,
+        "minWidth": 860,
+        "minHeight": 580,
+        "center": true,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": false,
+        "skipTaskbar": false,
+        "resizable": true,
+        "shadow": true,
+        "visible": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/icon.ico"
+    ]
+  }
+}

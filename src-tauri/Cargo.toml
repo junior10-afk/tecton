@@ -1,0 +1,48 @@
+[package]
+name = "tecton"
+version = "1.0.0"
+description = "Tecton — Native Windows desktop shell with a top AppBar, dynamic wallpaper theming, tiling window manager, quick launcher, control center, and unified settings."
+authors = ["Junior LEMOU"]
+edition = "2021"
+
+[lib]
+name = "tecton_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp"] }
+dirs = "5"
+chrono = "0.4"
+once_cell = "1"
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Dwm",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Shell",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_Threading",
+  "Win32_Security",
+  "Win32_System_Power",
+  "Win32_System_Com",
+  "Win32_System_Registry",
+  "Win32_System_ProcessStatus",
+  "Win32_System_Shutdown",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+] }

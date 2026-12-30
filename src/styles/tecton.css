@@ -1,0 +1,821 @@
+/* ==========================================================================
+   TECTON — Four-Style Design System (Lithic, Material, Adwaita, Fluent)
+   Roles are injected live via CSS custom properties from Rust/Palette engine.
+   ========================================================================== */
+
+:root {
+  --font-sans: "Geologica", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Martian Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  /* Default Lithic tokens (overridden live by theme.ts) */
+  --ground: #0e0a07;
+  --stone1: #17130e;
+  --stone2: #211c16;
+  --slab: #2e2820;
+  --stone3: #39322a;
+  --stone4: #352e26;
+  --field: #3d352c;
+  --vein: #4a4138;
+  --edge: #6d6357;
+  --fg: #ece2d7;
+  --fg2: #cac1b6;
+  --fg3: #a69d93;
+  --sel: #ce5e32;
+  --on-sel: #000000;
+  --container: #3b2319;
+  --container-ink: #f4ccb9;
+  --gold: #ce5e32;
+  --gold-ink: #e7774d;
+  --on-gold: #000000;
+  --jade: #7ab8a0;
+  --lapis: #8aa2d6;
+  --amber: #d8ad52;
+  --jasper: #f16b7d;
+  --scrim: rgba(0, 0, 0, 0.62);
+
+  /* Shape geometry per style */
+  --radius-window: 0px;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-pill: 0px;
+  --cut-window: 14px;
+  --cut-card: 8px;
+  --cut-control: 5px;
+  --motion-fast: 130ms;
+  --motion-med: 260ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* LITHIC — 45° chamfered planes, zero rounded corners, printed sheet aesthetic */
+:root[data-style="lithic"] {
+  --radius-window: 0px;
+  --radius-card: 0px;
+  --radius-control: 0px;
+  --radius-pill: 0px;
+  --cut-window: 14px;
+  --cut-card: 8px;
+  --cut-control: 5px;
+}
+
+/* MATERIAL — Expressive pills, generous rounded radii */
+:root[data-style="material"] {
+  --radius-window: 22px;
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+  --cut-window: 0px;
+  --cut-card: 0px;
+  --cut-control: 0px;
+}
+
+/* ADWAITA — GNOME boxed lists, crisp 10/12px geometry */
+:root[data-style="adwaita"] {
+  --radius-window: 14px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 8px;
+  --cut-window: 0px;
+  --cut-card: 0px;
+  --cut-control: 0px;
+}
+
+/* FLUENT — Windows 11 crisp 4/8px layered planes */
+:root[data-style="fluent"] {
+  --radius-window: 10px;
+  --radius-card: 8px;
+  --radius-control: 4px;
+  --radius-pill: 4px;
+  --cut-window: 0px;
+  --cut-card: 0px;
+  --cut-control: 0px;
+}
+
+:root[data-reduced-motion="true"] * {
+  transition-duration: 0ms !important;
+  animation-duration: 0ms !important;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+textarea {
+  user-select: text;
+  font-family: inherit;
+  color: var(--fg);
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--vein);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--edge);
+}
+
+/* --------------------------------------------------------------------------
+   Reusable Shape Primitives (auto-adapt to Lithic cut corners vs round)
+   -------------------------------------------------------------------------- */
+
+.ry-window {
+  background: var(--ground);
+  color: var(--fg);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-window);
+  overflow: hidden;
+}
+
+:root[data-style="lithic"] .ry-window-cut {
+  clip-path: polygon(
+    var(--cut-window) 0,
+    calc(100% - var(--cut-window)) 0,
+    100% var(--cut-window),
+    100% calc(100% - var(--cut-window)),
+    calc(100% - var(--cut-window)) 100%,
+    var(--cut-window) 100%,
+    0 calc(100% - var(--cut-window)),
+    0 var(--cut-window)
+  );
+}
+
+.ry-slab {
+  background: var(--slab);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-card);
+  transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
+}
+
+:root[data-style="lithic"] .ry-slab {
+  clip-path: polygon(
+    var(--cut-card) 0,
+    100% 0,
+    100% calc(100% - var(--cut-card)),
+    calc(100% - var(--cut-card)) 100%,
+    0 100%,
+    0 var(--cut-card)
+  );
+}
+
+:root[data-style="material"] .ry-slab {
+  border-color: transparent;
+}
+
+.ry-plaque {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-control);
+  transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease), transform 80ms var(--ease);
+}
+
+:root[data-style="lithic"] .ry-plaque {
+  clip-path: polygon(
+    var(--cut-control) 0,
+    100% 0,
+    100% calc(100% - var(--cut-control)),
+    calc(100% - var(--cut-control)) 100%,
+    0 100%,
+    0 var(--cut-control)
+  );
+}
+
+.ry-plaque:hover {
+  background: var(--stone3);
+  border-color: var(--edge);
+}
+
+.ry-plaque:active {
+  transform: translateY(1px);
+}
+
+.ry-plaque.gold {
+  background: var(--gold);
+  color: var(--on-gold);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+.ry-plaque.gold:hover {
+  filter: brightness(1.08);
+}
+
+.ry-plaque.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg2);
+}
+
+.ry-plaque.quiet:hover {
+  background: var(--stone3);
+  color: var(--fg);
+}
+
+.ry-plaque.pill {
+  border-radius: var(--radius-pill);
+}
+
+.ry-mono {
+  font-family: var(--font-mono);
+}
+
+.ry-tag {
+  font-size: 11px;
+  color: var(--fg3);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Printed Registration Sheet Grid (Lithic signature) */
+.ry-reg-sheet {
+  position: relative;
+  background-color: var(--stone2);
+}
+
+:root[data-style="lithic"] .ry-reg-sheet {
+  background-image: radial-gradient(color-mix(in srgb, var(--fg3) 20%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Tick Ruler (Settings Hub signature rule) */
+.ry-tick-ruler {
+  height: 9px;
+  width: 100%;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      var(--vein) 0px,
+      var(--vein) 1px,
+      transparent 1px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      to right,
+      var(--edge) 0px,
+      var(--edge) 1px,
+      transparent 1px,
+      transparent 40px
+    );
+  background-size: 100% 4px, 100% 9px;
+  background-position: bottom left;
+  background-repeat: no-repeat;
+  border-bottom: 1px solid var(--vein);
+}
+
+:root:not([data-style="lithic"]) .ry-tick-ruler {
+  height: 1px;
+  background-image: none;
+  border-bottom: 1px solid var(--vein);
+}
+
+/* Toggle Switch */
+.ry-switch {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-pill);
+  transition: background var(--motion-med) var(--ease), border-color var(--motion-med) var(--ease);
+  flex-shrink: 0;
+}
+
+:root[data-style="lithic"] .ry-switch {
+  border-radius: 0;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.ry-switch.on {
+  background: var(--sel);
+  border-color: var(--sel);
+}
+
+.ry-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--fg2);
+  border-radius: var(--radius-pill);
+  transition: transform var(--motion-med) var(--ease), background var(--motion-med) var(--ease);
+}
+
+:root[data-style="lithic"] .ry-switch-knob {
+  border-radius: 0;
+}
+
+.ry-switch.on .ry-switch-knob {
+  transform: translateX(20px);
+  background: var(--on-sel);
+}
+
+/* Range Slider */
+.ry-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 160px;
+  height: 6px;
+  background: var(--field);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-pill);
+  outline: none;
+}
+
+.ry-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--sel);
+  border: 1px solid var(--ground);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+:root[data-style="lithic"] .ry-slider,
+:root[data-style="lithic"] .ry-slider::-webkit-slider-thumb {
+  border-radius: 0;
+}
+
+/* Keycap badge */
+.ry-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  min-width: 24px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--field);
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+}
+
+/* Mineral status badges */
+.ry-mineral-jade { color: var(--jade); }
+.ry-mineral-lapis { color: var(--lapis); }
+.ry-mineral-amber { color: var(--amber); }
+.ry-mineral-jasper { color: var(--jasper); }
+
+/* --------------------------------------------------------------------------
+   Surface 1: TOP BAR
+   -------------------------------------------------------------------------- */
+.ry-bar-shell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 12px;
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  border-bottom: 1px solid var(--vein);
+  backdrop-filter: blur(14px);
+}
+
+.ry-bar-shell.floating {
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-card);
+}
+
+:root[data-style="lithic"] .ry-bar-shell.floating {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.ry-bar-left,
+.ry-bar-center,
+.ry-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ry-bar-center {
+  justify-content: center;
+}
+
+.ry-bar-right {
+  justify-content: flex-end;
+}
+
+.ry-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--slab);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.ry-brand-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold-ink);
+}
+
+.ry-ws-strip {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: var(--stone1);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-pill);
+}
+
+.ry-ws-btn {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg3);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all var(--motion-fast) var(--ease);
+}
+
+.ry-ws-btn:hover {
+  color: var(--fg);
+  background: var(--stone3);
+}
+
+.ry-ws-btn.occupied {
+  color: var(--fg2);
+}
+
+.ry-ws-btn.active {
+  background: var(--sel);
+  color: var(--on-sel);
+  font-weight: 600;
+}
+
+.ry-ws-dot {
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.ry-bar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  background: var(--stone1);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  color: var(--fg2);
+  white-space: nowrap;
+}
+
+.ry-bar-chip:hover {
+  background: var(--stone3);
+  color: var(--fg);
+  border-color: var(--edge);
+}
+
+.ry-active-title {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--fg2);
+}
+
+/* --------------------------------------------------------------------------
+   Surface 2: LAUNCHER
+   -------------------------------------------------------------------------- */
+.ry-launcher-root {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  display: flex;
+}
+
+.ry-launcher-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--stone1);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-window);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.ry-launcher-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--ground);
+  border-bottom: 1px solid var(--vein);
+}
+
+.ry-launcher-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--fg);
+}
+
+.ry-launcher-input::placeholder {
+  color: var(--fg3);
+}
+
+.ry-launcher-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ry-launcher-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background var(--motion-fast) var(--ease);
+}
+
+.ry-launcher-row.selected,
+.ry-launcher-row:hover {
+  background: var(--container);
+  color: var(--container-ink);
+  border-color: var(--sel);
+}
+
+.ry-launcher-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--ground);
+  border-top: 1px solid var(--vein);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--fg3);
+}
+
+/* --------------------------------------------------------------------------
+   Surface 3: SIDEBAR / CONTROL CENTER
+   -------------------------------------------------------------------------- */
+.ry-sidebar-root {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  display: flex;
+}
+
+.ry-sidebar-frame {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--stone1) 96%, transparent);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-window);
+  overflow-y: auto;
+}
+
+.ry-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.ry-quick-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--slab);
+  border: 1px solid var(--vein);
+  border-radius: var(--radius-card);
+  text-align: left;
+  transition: all var(--motion-fast) var(--ease);
+}
+
+.ry-quick-tile:hover {
+  border-color: var(--edge);
+  background: var(--stone3);
+}
+
+.ry-quick-tile.on {
+  background: var(--container);
+  border-color: var(--sel);
+  color: var(--container-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Surface 4: DESKTOP CLOCK WIDGET
+   -------------------------------------------------------------------------- */
+.ry-clock-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 24px;
+  background: transparent;
+}
+
+.ry-clock-digits {
+  font-size: 86px;
+  font-weight: 300;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.52);
+}
+
+.ry-clock-date {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+}
+
+/* --------------------------------------------------------------------------
+   Surface 5: TECTON SETTINGS (THE HUB)
+   -------------------------------------------------------------------------- */
+.ry-hub-shell {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-window);
+  overflow: hidden;
+}
+
+.ry-hub-nav {
+  background: var(--ground);
+  border-right: 1px solid var(--vein);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px;
+  gap: 6px;
+}
+
+.ry-hub-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-control);
+  color: var(--fg2);
+  border: 1px solid transparent;
+  text-align: left;
+  transition: all var(--motion-fast) var(--ease);
+}
+
+.ry-hub-nav-item:hover {
+  background: var(--stone1);
+  color: var(--fg);
+}
+
+.ry-hub-nav-item.active {
+  background: var(--field);
+  color: var(--fg);
+  border-color: var(--vein);
+}
+
+.ry-hub-nav-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--fg3);
+  width: 18px;
+}
+
+.ry-hub-nav-item.active .ry-hub-nav-num {
+  color: var(--gold-ink);
+}
+
+.ry-hub-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+}
+
+.ry-hub-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 22px;
+  background: var(--stone1);
+  border-bottom: 1px solid var(--vein);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg3);
+}
+
+.ry-hub-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ry-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--vein);
+  margin-bottom: 12px;
+}
+
+.ry-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vein);
+}
+
+.ry-setting-row:last-child {
+  border-bottom: none;
+}
+
+.ry-undo-placard {
+  position: fixed;
+  bottom: 18px;
+  right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--stone4);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+}
